@@ -25,19 +25,30 @@ button.h{flex:1}
 .ans .v{font-size:19px;font-weight:600;white-space:pre-wrap;word-break:break-word}
 canvas{width:100%;height:320px;display:block;border-radius:10px;background:var(--bg);touch-action:none}
 .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:8px}.lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.in{width:100%;margin-top:8px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}summary{cursor:pointer}#pv{align-items:center}#pi{max-height:90px;border-radius:8px;border:1px solid var(--ln)}
 .err{color:var(--er)}.mu{color:var(--mu);font-size:14px}
 </style>
 </head>
 <body>
 <main>
-<h1>Matematik yechuvchi<small>Internetsiz ishlaydi — yozing yoki rasmga oling</small></h1>
+<h1>Matematik yechuvchi<small>Ixtiyoriy misol: yozing yoki rasmga oling — tushuntirib yechadi</small></h1>
 <div class="card">
 <textarea id="q" placeholder="Masalan: x^2 - 5x + 6 = 0" aria-label="Misol"></textarea>
 <div class="row"><button class="h" id="cam">📷 Rasmga olish</button><button class="h" id="gal">🖼 Galereya</button></div>
+<div class="row" id="pv" hidden><img id="pi" alt="Rasm"><button id="px">✕ Rasmni olib tashlash</button></div>
 <div class="row" id="ex"></div>
 <div class="row"><button class="p" id="go">Yechish</button></div>
 <div class="mu" id="msg" style="margin-top:8px"></div>
 </div>
+<details class="card"><summary><b>⚙️ Sozlamalar — AI (ixtiyoriy misol uchun)</b></summary>
+<p class="mu"><b>Gemini (tekin):</b> aistudio.google.com/apikey → «Create API key» (karta kerak emas). Bepul rejimda Google so‘rovlarni o‘z mahsulotlarini yaxshilash uchun ishlatishi mumkin, shaxsiy ma’lumot yubormang. Kunlik cheklov bor.<br><b>Claude (pullik):</b> console.anthropic.com → API Keys, kamida 5 dollar kredit.<br>Kalit faqat shu telefonda saqlanadi. Kalitsiz — cheklangan offlayn yechuvchi.</p>
+<select class="in" id="mp" aria-label="AI xizmati"><option value="gemini">Gemini (tekin)</option><option value="claude">Claude (pullik)</option></select>
+<input class="in" id="mk" type="password" autocomplete="off" placeholder="sk-ant-...">
+<input class="in" id="mm" type="text" autocomplete="off" aria-label="Model">
+<div class="row"><button class="h" id="sv">Saqlash</button><button class="h" id="dk">Kalitni o‘chirish</button></div>
+<label class="mu" style="display:block;margin-top:8px"><input type="checkbox" id="off"> Faqat offlayn rejim</label>
+<div class="mu" id="ss" style="margin-top:6px"></div>
+</details>
 <div id="res"></div>
 <div class="card" id="gc" hidden>
 <b>Grafik</b>
@@ -58,11 +69,57 @@ EX.forEach(t=>{const b=document.createElement("button");b.className="chip";b.tex
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function msg(t,err){$("msg").className=err?"err":"mu";$("msg").textContent=t}
 
-function run(){
-  const q=$("q").value.trim();if(!q)return;
-  $("res").textContent="";$("gc").hidden=true;msg("");
-  try{render(solve(q))}catch(e){msg((e&&e.message)||"Xatolik. Misolni tekshiring.",true)}
+/* ---- AI (Claude) ---- */
+const SYS=`Sen sabrli va mohir matematika o‘qituvchisisan. O‘quvchi misol yuboradi (matn va/yoki rasm). Misolni TO‘LIQ va bosqichma-bosqich, oddiy tilda tushuntirib yech: har bir qadamda NIMA qilayotganingni va NIMA UCHUN qilayotganingni yoz, kerakli formula yoki qoidani ayt, hisobni ko‘rsat. Oxirida javobni tekshir. Misol qaysi tilda bo‘lsa, shu tilda javob ber (aniq bo‘lmasa o‘zbek lotin yozuvida). Rasm bo‘lsa, avval undagi misolni o‘qi. Matn va rasm farq qilsa, ehtimoliy to‘g‘risini tanla va "problem" da qaysi misolni yechayotganingni yoz. Bir nechta misol bo‘lsa, hammasini ketma-ket yech.
+FAQAT JSON qaytar (markdown va izohsiz):
+{"title":"qisqa nom","problem":"o‘qilgan misol","steps":[{"title":"qisqa sarlavha","text":"tushuntirish va hisob"}],"answer":"yakuniy javob","plots":[{"label":"nom","expr":"x^2-5*x+6"}],"points":[{"x":2,"y":0,"label":"x=2"}],"equal":false,"xmin":-10,"xmax":10}
+Qoidalar: matnda LaTeX ishlatma, oddiy matn va Unicode belgilar (√, ², ≤, ∫, π, ∞) yoz. Har bir "steps" elementi aniq va tushunarli bo‘lsin.
+Grafik: "expr" faqat x ga bog‘liq y=f(x), sintaksis: ko‘paytirish * bilan, daraja ^, sin, cos, tan, asin, acos, atan, ln, log (o‘nli), sqrt, exp, abs, pi, e. Tenglamada chap va o‘ng tomonni alohida chiz; tengsizlikda chegara chizig‘ini; sistemada har tenglamani; aylana kabi egri chiziqni ikki shoxga (±sqrt) ajrat va "equal":true qil; hosila/integralda asl funksiya va natijani chiz. Ildiz, kesishish, ekstremum nuqtalarini "points" ga yoz. Grafigi ma’nosiz bo‘lsa "plots":[]. 5 tadan ko‘p chiziq berma.`;
+const pend={};let hasImg=false,busy=false;
+window.onAI=(id,ok,t)=>{const p=pend[id];if(!p)return;delete pend[id];ok?p.res(t):p.rej(new Error(t))};
+function askAI(text){return new Promise((res,rej)=>{const id="r"+Date.now();pend[id]={res,rej};Android.ask(SYS,text,hasImg,id);setTimeout(()=>{if(pend[id]){delete pend[id];rej(new Error("Vaqt tugadi"))}},150000)})}
+function cfg(p){try{return JSON.parse(window.Android?Android.getCfg(p||""):"{}")}catch(e){return{}}}
+function fromAI(t){
+  t=String(t).replace(/```json|```/g,"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
+  if(a<0||b<a)throw new Error("AI javobi noto‘g‘ri formatda");
+  const j=JSON.parse(t.slice(a,b+1)),S=[];
+  if(j.problem)S.push(["Misol",String(j.problem)]);
+  (j.steps||[]).forEach(s=>S.push([String(s.title||""),String(s.text||"")]));
+  const plots=[];(j.plots||[]).slice(0,5).forEach(p=>{try{plots.push({f:exprFn(p.expr),label:String(p.label||"y = "+p.expr)})}catch(e){}});
+  const pts=(j.points||[]).filter(p=>isFinite(p.x)&&isFinite(p.y)).slice(0,12).map(p=>({x:+p.x,y:+p.y,label:String(p.label||"")}));
+  const xr=isFinite(j.xmin)&&isFinite(j.xmax)&&+j.xmax>+j.xmin?[+j.xmin,+j.xmax]:[-10,10];
+  return{title:String(j.title||"Yechim")+" · AI",steps:S,answer:String(j.answer||""),plots,pts,xr,equal:!!j.equal};
 }
+async function run(){
+  if(busy)return;
+  const q=$("q").value.trim();if(!q&&!hasImg)return;
+  $("res").textContent="";$("gc").hidden=true;msg("");
+  const c=cfg();let why="";
+  if(window.Android&&!$("off").checked){
+    if(c.key){
+      busy=true;$("go").disabled=true;msg("AI yechmoqda… (10–40 soniya)");
+      try{
+        const t=await askAI(hasImg?("Rasmdagi misolni yech."+(q?" Qo‘shimcha matn (rasmdan o‘qilgan va xato bo‘lishi mumkin): "+q:"")):"Misol: "+q);
+        render(fromAI(t));msg("");busy=false;$("go").disabled=false;return;
+      }catch(e){why="AI ishlamadi ("+((e&&e.message)||e)+"). Offlayn yechuvchi ishlatildi. "}
+      busy=false;$("go").disabled=false;
+    }else why="AI kaliti kiritilmagan (⚙️ Sozlamalar) — offlayn yechuvchi ishlatildi. ";
+  }
+  if(!q){msg(why+"Rasmdan matn o‘qilmadi.",true);return}
+  try{const r=solve(q);r.title+=" · offlayn";render(r);msg(why)}catch(e){msg(why+((e&&e.message)||"Xatolik. Misolni tekshiring."),true)}
+}
+const DEF={gemini:"gemini-3.8-flash",claude:"claude-sonnet-5-6"},PN={gemini:"Gemini",claude:"Claude"};
+function loadCfg(){
+  const mp=$("mp");if(!mp.dataset.i){mp.value=cfg().active||"gemini";mp.dataset.i=1}
+  const p=mp.value,c=cfg(p),a=cfg();
+  $("mk").value="";$("mk").placeholder=c.key?("saqlangan: ••••"+c.key.slice(-4)):(p==="claude"?"sk-ant-...":"AIza...");
+  $("mm").value=c.model||DEF[p];
+  $("ss").textContent=a.key?("AI yoqilgan ✓ — "+(PN[a.provider]||"")):"AI o‘chiq — kalit kiriting";
+}
+$("mp").onchange=loadCfg;
+$("sv").onclick=()=>{if(!window.Android){msg("Sozlamalar faqat Android ilovada.",true);return}const p=$("mp").value;Android.saveCfg(p,$("mk").value.trim()||cfg(p).key||"",$("mm").value.trim());loadCfg();msg("Saqlandi")};
+$("dk").onclick=()=>{if(window.Android){Android.saveCfg($("mp").value,"",$("mm").value.trim());loadCfg();msg("Kalit o‘chirildi")}};
+loadCfg();
 function render(d){
   const res=$("res"),c=el("div","card");c.appendChild(el("b","",d.title));
   d.steps.forEach((s,i)=>{const r=el("div","st");r.appendChild(el("span","n",i+1));const b=el("div");b.appendChild(el("b","",s[0]));b.appendChild(el("div","x",s[1]));r.appendChild(b);c.appendChild(r)});
@@ -72,7 +129,7 @@ function render(d){
   const lg=$("lg");lg.textContent="";
   plots.forEach(p=>{const s=el("span"),i=el("i");i.style.background=p.c;s.appendChild(i);s.appendChild(document.createTextNode(p.label));lg.appendChild(s)});
   $("gc").hidden=!plots.length;
-  if(plots.length){fit(d.xr);a.scrollIntoView({behavior:"smooth",block:"start"})}
+  if(plots.length){window._eq=!!d.equal;fit(d.xr);a.scrollIntoView({behavior:"smooth",block:"start"})}
 }
 function fit(xr){
   if(xr)window._xr=xr;const[a,b]=window._xr||[-10,10],ys=[];
@@ -82,6 +139,7 @@ function fit(xr){
   if(ys.length){lo=ys[Math.floor(ys.length*.04)];hi=ys[Math.ceil(ys.length*.96)-1];if(hi-lo<1e-6){lo-=1;hi+=1}}
   const pad=(hi-lo)*.15;V={x0:a,x1:b,y0:Math.min(lo,0)-pad*.3-pad,y1:Math.max(hi,0)+pad*.3+pad};
   if(lo>0)V.y0=lo-pad;if(hi<0)V.y1=hi+pad;
+  if(window._eq){const r=$("cv").clientWidth/$("cv").clientHeight,cx=(V.x0+V.x1)/2,cy=(V.y0+V.y1)/2,h=Math.max(V.y1-V.y0,(V.x1-V.x0)/r);V={x0:cx-h*r/2,x1:cx+h*r/2,y0:cy-h/2,y1:cy+h/2}}
   draw();
 }
 function nice(r){const p=Math.pow(10,Math.floor(Math.log10(r/6)));const f=r/6/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
@@ -129,15 +187,17 @@ $("fit").onclick=()=>fit();
 $("go").onclick=run;
 window.addEventListener("resize",draw);
 
-/* ---- rasmdan o‘qish (Android ML Kit) ---- */
+/* ---- rasm: kamera / galereya ---- */
 $("cam").onclick=()=>{if(window.Android){msg("Kamera ochilmoqda…");Android.camera()}else msg("Rasmga olish faqat Android ilovada ishlaydi.",true)};
 $("gal").onclick=()=>{if(window.Android){Android.gallery()}else msg("Galereya faqat Android ilovada ishlaydi.",true)};
+window.onImage=u=>{hasImg=true;$("pi").src=u;$("pv").hidden=false;msg("Rasm tayyor. «Yechish» ni bosing.")};
+$("px").onclick=()=>{hasImg=false;$("pv").hidden=true;$("q").value="";if(window.Android)Android.clearImage();msg("")};
 window.onOcr=t=>{
   t=String(t||"").replace(/[ \t]+/g," ").replace(/\n+/g,"\n").trim();
-  if(!t){msg("Rasmda matn topilmadi. Aniqroq suratga oling.",true);return}
-  $("q").value=t;msg("Rasm o‘qildi. Matnni tekshiring (daraja ^, minus, kasr), so‘ng «Yechish» ni bosing.");
+  if(t)$("q").value=t;
+  msg(t?"Rasm o‘qildi. Matnni tekshiring (daraja ^, minus, kasr), so‘ng «Yechish» ni bosing.":"Rasm tayyor. Matn topilmadi — AI kaliti bo‘lsa, «Yechish» rasmni o‘zi o‘qiydi.");
 };
-window.onOcrError=()=>msg("Rasmni o‘qib bo‘lmadi. Qayta urinib ko‘ring yoki qo‘lda yozing.",true);
+window.onOcrError=()=>msg(hasImg?"Matn o‘qilmadi, lekin rasm tayyor — «Yechish» ni bosing.":"Rasmni o‘qib bo‘lmadi. Qayta urinib ko‘ring yoki qo‘lda yozing.",true);
 </script>
 </body>
 </html>

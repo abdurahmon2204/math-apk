@@ -364,4 +364,5 @@ function solve(raw){
   }
   return solveIneq(parse(l),op,parse(r),t);
 }
-if(typeof module!=='undefined')module.exports={solve,F,G};
+function exprFn(s){const a=parse(clean(norm(String(s).toLowerCase())));return x=>ev(a,{x})}
+if(typeof module!=='undefined')module.exports={solve,F,G,exprFn};
