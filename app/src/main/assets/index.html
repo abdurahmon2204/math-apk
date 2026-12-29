@@ -8,25 +8,36 @@
 :root{--bg:#f6f7fb;--card:#fff;--tx:#14171f;--mu:#667085;--ac:#4f46e5;--ln:#e4e7ee;--grid:#e8eaf0;--ok:#047857;--er:#e11d48}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1117;--card:#181b24;--tx:#eceef4;--mu:#98a2b3;--ac:#818cf8;--ln:#2a2e3a;--grid:#262a36;--ok:#34d399;--er:#fb7185;color-scheme:dark}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
 h1{font-size:22px;margin:4px 0 12px}h1 small{display:block;font-size:13px;color:var(--mu);font-weight:400}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
 textarea{width:100%;min-height:84px;resize:vertical;border:1px solid var(--ln);border-radius:10px;padding:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:17px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 12px;cursor:pointer}
 button.p{background:var(--ac);color:#fff;border-color:var(--ac);flex:1;font-weight:600;padding:12px}
-button.h{flex:1}
+button.h{flex:1}button:disabled{opacity:.6}
 .chip{font-size:14px;padding:5px 10px;border-radius:99px;color:var(--mu)}
+.kb{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px}
+.kb button{flex:none;min-width:42px;padding:8px 10px;font-size:17px}
 .st{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.st:first-of-type{border-top:0}
 .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;text-align:center;font-size:14px;line-height:26px;font-weight:600}
-.st>div{min-width:0}.st b{display:block}.st .x{white-space:pre-wrap;word-break:break-word}
+.st>div{min-width:0;flex:1}.st b{display:block}.x{white-space:pre-wrap;word-break:break-word}
+.sm{font-size:13px;padding:4px 10px;margin-top:6px;color:var(--mu)}
+.ex{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px dashed var(--ac);white-space:pre-wrap;word-break:break-word}
 .ans{border-color:var(--ok)}.ans .l{color:var(--ok);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .ans .v{font-size:19px;font-weight:600;white-space:pre-wrap;word-break:break-word}
-canvas{width:100%;height:320px;display:block;border-radius:10px;background:var(--bg);touch-action:none}
+canvas.g{width:100%;height:320px;display:block;border-radius:10px;background:var(--bg);touch-action:none}
 .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:8px}.lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.in{width:100%;margin-top:8px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}summary{cursor:pointer}#pv{align-items:center}#pi{max-height:90px;border-radius:8px;border:1px solid var(--ln)}
-.err{color:var(--er)}.mu{color:var(--mu);font-size:14px}
+.in{width:100%;margin-top:8px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+summary{cursor:pointer}#pi{max-height:90px;border-radius:8px;border:1px solid var(--ln)}
+.hi{display:block;width:100%;text-align:left;margin-top:8px}.hi b{display:block}
+.err{color:var(--er)}.mu{color:var(--mu);font-size:14px}.ti{font-weight:700;font-size:17px}
+#crop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.cbox{width:100%;max-width:720px;display:flex;flex-direction:column;align-items:center}
+#cc{touch-action:none;border-radius:8px;max-width:100%}
+.cbox .mu{color:#ddd;margin-bottom:8px}.cbox .row{width:100%}
 </style>
 </head>
 <body>
@@ -34,7 +45,8 @@ canvas{width:100%;height:320px;display:block;border-radius:10px;background:var(-
 <h1>Matematik yechuvchi<small>Ixtiyoriy misol: yozing yoki rasmga oling — tushuntirib yechadi</small></h1>
 <div class="card">
 <textarea id="q" placeholder="Masalan: x^2 - 5x + 6 = 0" aria-label="Misol"></textarea>
-<div class="row"><button class="h" id="cam">📷 Rasmga olish</button><button class="h" id="gal">🖼 Galereya</button></div>
+<div class="kb" id="kb" hidden></div>
+<div class="row"><button class="h" id="cam">📷 Rasmga olish</button><button class="h" id="gal">🖼 Galereya</button><button id="kt" aria-label="Matematik klaviatura">⌨️</button></div>
 <div class="row" id="pv" hidden><img id="pi" alt="Rasm"><button id="px">✕ Rasmni olib tashlash</button></div>
 <div class="row" id="ex"></div>
 <div class="row"><button class="p" id="go">Yechish</button></div>
@@ -43,71 +55,205 @@ canvas{width:100%;height:320px;display:block;border-radius:10px;background:var(-
 <details class="card"><summary><b>⚙️ Sozlamalar — AI (ixtiyoriy misol uchun)</b></summary>
 <p class="mu"><b>Gemini (tekin):</b> aistudio.google.com/apikey → «Create API key» (karta kerak emas). Bepul rejimda Google so‘rovlarni o‘z mahsulotlarini yaxshilash uchun ishlatishi mumkin, shaxsiy ma’lumot yubormang. Kunlik cheklov bor.<br><b>Claude (pullik):</b> console.anthropic.com → API Keys, kamida 5 dollar kredit.<br>Kalit faqat shu telefonda saqlanadi. Kalitsiz — cheklangan offlayn yechuvchi.</p>
 <select class="in" id="mp" aria-label="AI xizmati"><option value="gemini">Gemini (tekin)</option><option value="claude">Claude (pullik)</option></select>
-<input class="in" id="mk" type="password" autocomplete="off" placeholder="sk-ant-...">
+<input class="in" id="mk" type="password" autocomplete="off" placeholder="API kalit">
 <input class="in" id="mm" type="text" autocomplete="off" aria-label="Model">
 <div class="row"><button class="h" id="sv">Saqlash</button><button class="h" id="dk">Kalitni o‘chirish</button></div>
 <label class="mu" style="display:block;margin-top:8px"><input type="checkbox" id="off"> Faqat offlayn rejim</label>
 <div class="mu" id="ss" style="margin-top:6px"></div>
 </details>
+<details class="card" id="hd"><summary><b>🕘 Tarix</b></summary><div id="hl"></div><div class="row"><button id="hc">Tarixni tozalash</button></div></details>
 <div id="res"></div>
-<div class="card" id="gc" hidden>
-<b>Grafik</b>
-<canvas id="cv"></canvas>
-<div class="lg" id="lg"></div>
-<div class="row"><button id="zi">＋</button><button id="zo">－</button><button id="fit">Moslash</button></div>
-<div class="mu" style="margin-top:6px">Surib siljiting, ikki barmoq bilan kattalashtiring.</div>
-</div>
-<div class="mu">Yechiladi: tenglama (chiziqli, kvadrat, yuqori daraja, sin/cos…), tengsizlik, 2 noma’lumli sistema, hosila, funksiya grafigi, hisoblash. Rasmdan o‘qilgan matnni yechishdan oldin tekshiring.</div>
+<div class="mu">Offlayn yechiladi: tenglama (chiziqli, kvadrat, yuqori daraja, sin/cos…), tengsizlik, 2 noma’lumli sistema, hosila, funksiya grafigi, hisoblash. Boshqa misollar (integral, limit, so‘zli masala) uchun AI kerak.</div>
 </main>
+<div id="crop" hidden><div class="cbox"><div class="mu">Kerakli misolni ramka bilan belgilang</div><canvas id="cc"></canvas>
+<div class="row"><button class="p" id="cok">Qirqish</button><button class="h" id="call">Butun rasm</button><button class="h" id="cno">Bekor</button></div></div></div>
 <script src="solver.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const EX=["x^2 - 5x + 6 = 0","2x + 3 > 7","x^3 - 3x hosilasi","2x + y = 5 va x - y = 1","(x-1)(x+2) > 0","y = sin(x) + x/2"];
-const COL=["#4f46e5","#e11d48","#059669","#d97706"];
-let plots=[],pts=[],V={x0:-10,x1:10,y0:-10,y1:10};
-EX.forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>{$("q").value=t};$("ex").appendChild(b)});
+const COL=["#4f46e5","#e11d48","#059669","#d97706","#7c3aed"];
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function msg(t,err){$("msg").className=err?"err":"mu";$("msg").textContent=t}
+EX.forEach(t=>{const b=el("button","chip",t);b.onclick=()=>{$("q").value=t};$("ex").appendChild(b)});
 
-/* ---- AI (Claude) ---- */
-const SYS=`Sen sabrli va mohir matematika o‘qituvchisisan. O‘quvchi misol yuboradi (matn va/yoki rasm). Misolni TO‘LIQ va bosqichma-bosqich, oddiy tilda tushuntirib yech: har bir qadamda NIMA qilayotganingni va NIMA UCHUN qilayotganingni yoz, kerakli formula yoki qoidani ayt, hisobni ko‘rsat. Oxirida javobni tekshir. Misol qaysi tilda bo‘lsa, shu tilda javob ber (aniq bo‘lmasa o‘zbek lotin yozuvida). Rasm bo‘lsa, avval undagi misolni o‘qi. Matn va rasm farq qilsa, ehtimoliy to‘g‘risini tanla va "problem" da qaysi misolni yechayotganingni yoz. Bir nechta misol bo‘lsa, hammasini ketma-ket yech.
+/* ---------- matematik klaviatura ---------- */
+const KEYS=[["x","x"],["y","y"],["^","^"],["²","²"],["√","√("],["π","π"],["(","("],[")",")"],["/","/"],["×","×"],["÷","÷"],["+","+"],["−","−"],["=","="],["<","<"],[">",">"],["≤","≤"],["≥","≥"],["sin","sin("],["cos","cos("],["tan","tan("],["ln","ln("],["∫","∫"],["⌫","BS"],["C","CLR"]];
+KEYS.forEach(([l,v])=>{const b=el("button","",l);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{
+  const t=$("q"),a=t.selectionStart,z=t.selectionEnd;
+  if(v==="CLR"){t.value="";return}
+  if(v==="BS"){if(a!==z)t.setRangeText("",a,z,"end");else if(a>0)t.setRangeText("",a-1,a,"end");t.focus();return}
+  t.setRangeText(v,a,z,"end");t.focus()};$("kb").appendChild(b)});
+$("kt").onclick=()=>{$("kb").hidden=!$("kb").hidden;if(!$("kb").hidden)$("q").focus()};
+
+/* ---------- AI ---------- */
+const SYS=`Sen sabrli va mohir matematika o‘qituvchisisan. O‘quvchi misol yuboradi (matn va/yoki rasm). Har bir misolni TO‘LIQ va bosqichma-bosqich, oddiy tilda tushuntirib yech: har qadamda NIMA qilayotganingni va NIMA UCHUN qilayotganingni yoz, kerakli formula yoki qoidani ayt, hisobni ko‘rsat. Oxirida javobni tekshir. Misol qaysi tilda bo‘lsa, shu tilda javob ber (aniq bo‘lmasa o‘zbek lotin yozuvida). Rasm bo‘lsa, avval undagi misolni o‘qi. Matn va rasm farq qilsa, ehtimoliy to‘g‘risini tanla va "problem" da qaysi misolni yechayotganingni yoz. Bir nechta misol bo‘lsa, HAR BIRINI alohida element qilib "items" ga yoz; bitta bo‘lsa ham "items" massivi bo‘lsin.
 FAQAT JSON qaytar (markdown va izohsiz):
-{"title":"qisqa nom","problem":"o‘qilgan misol","steps":[{"title":"qisqa sarlavha","text":"tushuntirish va hisob"}],"answer":"yakuniy javob","plots":[{"label":"nom","expr":"x^2-5*x+6"}],"points":[{"x":2,"y":0,"label":"x=2"}],"equal":false,"xmin":-10,"xmax":10}
-Qoidalar: matnda LaTeX ishlatma, oddiy matn va Unicode belgilar (√, ², ≤, ∫, π, ∞) yoz. Har bir "steps" elementi aniq va tushunarli bo‘lsin.
-Grafik: "expr" faqat x ga bog‘liq y=f(x), sintaksis: ko‘paytirish * bilan, daraja ^, sin, cos, tan, asin, acos, atan, ln, log (o‘nli), sqrt, exp, abs, pi, e. Tenglamada chap va o‘ng tomonni alohida chiz; tengsizlikda chegara chizig‘ini; sistemada har tenglamani; aylana kabi egri chiziqni ikki shoxga (±sqrt) ajrat va "equal":true qil; hosila/integralda asl funksiya va natijani chiz. Ildiz, kesishish, ekstremum nuqtalarini "points" ga yoz. Grafigi ma’nosiz bo‘lsa "plots":[]. 5 tadan ko‘p chiziq berma.`;
+{"items":[{"title":"qisqa nom","problem":"o‘qilgan misol","steps":[{"title":"qisqa sarlavha","text":"tushuntirish va hisob"}],"answer":"yakuniy javob","plots":[{"label":"nom","expr":"x^2-5*x+6"}],"points":[{"x":2,"y":0,"label":"x=2"}],"equal":false,"xmin":-10,"xmax":10}]}
+Qoidalar: matnda LaTeX ishlatma, oddiy matn va Unicode belgilar (√, ², ≤, ∫, π, ∞) yoz. Har bir qadam aniq va tushunarli bo‘lsin.
+Grafik: "expr" faqat x ga bog‘liq y=f(x), sintaksis: ko‘paytirish * bilan, daraja ^, sin, cos, tan, asin, acos, atan, ln, log (o‘nli), sqrt, exp, abs, pi, e. Tenglamada chap va o‘ng tomonni alohida chiz; tengsizlikda chegara chizig‘ini; sistemada har tenglamani; aylana kabi egri chiziqni ikki shoxga (±sqrt) ajrat va "equal":true qil; hosila/integralda asl funksiya va natijani chiz. Ildiz, kesishish, ekstremum nuqtalarini "points" ga yoz. Grafigi ma’nosiz bo‘lsa "plots":[]. Har misolga 5 tadan ko‘p chiziq berma.`;
+const SYS2=`Sen sabrli matematika o‘qituvchisisan. O‘quvchi yechimning bir qadamini tushunmadi. Shu qadamni juda sodda tilda, "nima uchun" ga e’tibor berib, kichik misol bilan tushuntir. Misol tilida javob ber (aniq bo‘lmasa o‘zbek lotin). LaTeX ishlatma. FAQAT JSON qaytar: {"text":"tushuntirish"}`;
+const SYS3=`Sen matematika o‘qituvchisisan. Berilgan misolga o‘xshash (xuddi shu turdagi, lekin boshqa sonlar bilan) YANGI mashq misoli tuz. Misol tilida yoz (aniq bo‘lmasa o‘zbek lotin). LaTeX ishlatma, oddiy yozuv (x^2, sqrt, ≤). Yechimini berma. FAQAT JSON qaytar: {"problem":"yangi misol","hint":"bir jumlali maslahat"}`;
 const pend={};let hasImg=false,busy=false;
 window.onAI=(id,ok,t)=>{const p=pend[id];if(!p)return;delete pend[id];ok?p.res(t):p.rej(new Error(t))};
-function askAI(text){return new Promise((res,rej)=>{const id="r"+Date.now();pend[id]={res,rej};Android.ask(SYS,text,hasImg,id);setTimeout(()=>{if(pend[id]){delete pend[id];rej(new Error("Vaqt tugadi"))}},150000)})}
+function askAI(text,sys,img){return new Promise((res,rej)=>{const id="r"+Date.now()+Math.random();pend[id]={res,rej};Android.ask(sys||SYS,text,!!img,id);setTimeout(()=>{if(pend[id]){delete pend[id];rej(new Error("Vaqt tugadi"))}},170000)})}
 function cfg(p){try{return JSON.parse(window.Android?Android.getCfg(p||""):"{}")}catch(e){return{}}}
-function fromAI(t){
-  t=String(t).replace(/```json|```/g,"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
-  if(a<0||b<a)throw new Error("AI javobi noto‘g‘ri formatda");
-  const j=JSON.parse(t.slice(a,b+1)),S=[];
-  if(j.problem)S.push(["Misol",String(j.problem)]);
-  (j.steps||[]).forEach(s=>S.push([String(s.title||""),String(s.text||"")]));
-  const plots=[];(j.plots||[]).slice(0,5).forEach(p=>{try{plots.push({f:exprFn(p.expr),label:String(p.label||"y = "+p.expr)})}catch(e){}});
-  const pts=(j.points||[]).filter(p=>isFinite(p.x)&&isFinite(p.y)).slice(0,12).map(p=>({x:+p.x,y:+p.y,label:String(p.label||"")}));
-  const xr=isFinite(j.xmin)&&isFinite(j.xmax)&&+j.xmax>+j.xmin?[+j.xmin,+j.xmax]:[-10,10];
-  return{title:String(j.title||"Yechim")+" · AI",steps:S,answer:String(j.answer||""),plots,pts,xr,equal:!!j.equal};
+function canAI(){return !!(window.Android&&!$("off").checked&&cfg().key)}
+function pj(t){t=String(t).replace(/```json|```/g,"");const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("AI javobi noto‘g‘ri formatda");return JSON.parse(t.slice(a,b+1))}
+function fromAI(t,uq){
+  const j=pj(t),arr=Array.isArray(j.items)?j.items:[j];
+  return arr.map(o=>{
+    const S=(o.steps||[]).map(s=>[String(s.title||""),String(s.text||"")]);
+    const plots=(o.plots||[]).slice(0,5).map(p=>({expr:String(p.expr||""),label:String(p.label||"y = "+p.expr)})).filter(p=>p.expr);
+    const pts=(o.points||[]).filter(p=>isFinite(p.x)&&isFinite(p.y)).slice(0,12).map(p=>({x:+p.x,y:+p.y,label:String(p.label||"")}));
+    const xr=isFinite(o.xmin)&&isFinite(o.xmax)&&+o.xmax>+o.xmin?[+o.xmin,+o.xmax]:[-10,10];
+    return{title:String(o.title||"Yechim")+" · AI",steps:S,answer:String(o.answer||""),plots,pts,xr,equal:!!o.equal,ai:1,q:String(o.problem||uq||"")};
+  });
 }
+
+/* ---------- tarix ---------- */
+const HK="hist_v1";
+function hget(){try{return JSON.parse(localStorage.getItem(HK)||"[]")}catch(e){return[]}}
+function ser(d){return{q:d.q,title:d.title,steps:d.steps,answer:d.answer,plots:(d.plots||[]).map(p=>({expr:p.expr,label:p.label,v:p.v})).filter(p=>p.expr||p.v!==undefined),pts:d.pts||[],xr:d.xr,equal:d.equal,ai:d.ai}}
+function hput(d){try{const h=hget().filter(x=>!(x.d.q===d.q&&x.d.title===d.title));h.unshift({t:Date.now(),d:ser(d)});localStorage.setItem(HK,JSON.stringify(h.slice(0,40)))}catch(e){}}
+function refreshHist(){
+  const box=$("hl"),h=hget();box.textContent="";
+  if(!h.length){box.appendChild(el("div","mu","Hali yechilgan misol yo‘q."));return}
+  h.forEach(it=>{const b=el("button","hi");b.appendChild(el("b","",String(it.d.q||it.d.title).slice(0,70)));b.appendChild(el("span","mu","→ "+String(it.d.answer).slice(0,70)));b.onclick=()=>{show([it.d],true);window.scrollTo(0,$("res").offsetTop-10)};box.appendChild(b)});
+}
+$("hc").onclick=()=>{try{localStorage.removeItem(HK)}catch(e){}refreshHist()};
+
+/* ---------- yechish ---------- */
 async function run(){
   if(busy)return;
   const q=$("q").value.trim();if(!q&&!hasImg)return;
-  $("res").textContent="";$("gc").hidden=true;msg("");
-  const c=cfg();let why="";
+  $("res").textContent="";msg("");
+  let why="";
   if(window.Android&&!$("off").checked){
-    if(c.key){
+    if(cfg().key){
       busy=true;$("go").disabled=true;msg("AI yechmoqda… (10–40 soniya)");
       try{
-        const t=await askAI(hasImg?("Rasmdagi misolni yech."+(q?" Qo‘shimcha matn (rasmdan o‘qilgan va xato bo‘lishi mumkin): "+q:"")):"Misol: "+q);
-        render(fromAI(t));msg("");busy=false;$("go").disabled=false;return;
+        const t=await askAI(hasImg?("Rasmdagi BARCHA misollarni yech."+(q?" Qo‘shimcha matn (rasmdan o‘qilgan va xato bo‘lishi mumkin): "+q:"")):"Misol: "+q,SYS,hasImg);
+        show(fromAI(t,q));msg("");busy=false;$("go").disabled=false;return;
       }catch(e){why="AI ishlamadi ("+((e&&e.message)||e)+"). Offlayn yechuvchi ishlatildi. "}
       busy=false;$("go").disabled=false;
     }else why="AI kaliti kiritilmagan (⚙️ Sozlamalar) — offlayn yechuvchi ishlatildi. ";
   }
   if(!q){msg(why+"Rasmdan matn o‘qilmadi.",true);return}
-  try{const r=solve(q);r.title+=" · offlayn";render(r);msg(why)}catch(e){msg(why+((e&&e.message)||"Xatolik. Misolni tekshiring."),true)}
+  try{const L=solveAll(q);L.forEach(r=>{if(!r.err)r.title+=" · offlayn"});show(L);msg(why)}catch(e){msg(why+((e&&e.message)||"Xatolik. Misolni tekshiring."),true)}
 }
+function show(list,fromHist){
+  const host=$("res");host.textContent="";
+  list.forEach((d,i)=>{renderItem(host,d,i,list.length);if(!fromHist&&!d.err)hput(d)});
+  if(!fromHist)refreshHist();
+  if(host.firstChild)host.firstChild.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function shareText(d){
+  const t=["📐 "+d.title,d.q?"Misol: "+d.q:"",""].concat(d.steps.map((s,i)=>(i+1)+". "+s[0]+(s[1]?"\n"+s[1]:""))).concat(["","✅ Javob: "+d.answer]).join("\n");
+  if(window.Android)Android.share(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{});else msg("Ulashish faqat ilovada ishlaydi.",true);
+}
+function renderItem(host,d,idx,total){
+  const ai=canAI(),c=el("div","card");
+  c.appendChild(el("div","ti",(total>1?(idx+1)+") ":"")+d.title));
+  d.steps.forEach((s,i)=>{
+    const r=el("div","st");r.appendChild(el("span","n",i+1));
+    const b=el("div");b.appendChild(el("b","",s[0]));b.appendChild(el("div","x",s[1]));
+    if(ai&&!d.err){
+      const bt=el("button","sm","🤔 Tushunmadim"),ex=el("div","ex");ex.hidden=true;
+      bt.onclick=async()=>{
+        bt.disabled=true;bt.textContent="AI tushuntirmoqda…";
+        try{const j=pj(await askAI("Misol: "+(d.q||"")+"\nQadam: "+s[0]+"\n"+s[1]+"\n\nShu qadamni tushuntir.",SYS2,false));ex.textContent="💡 "+j.text;ex.hidden=false;bt.remove()}
+        catch(e){ex.textContent="⚠️ "+((e&&e.message)||e);ex.hidden=false;bt.disabled=false;bt.textContent="🤔 Qayta urinish"}
+      };
+      b.appendChild(bt);b.appendChild(ex);
+    }
+    r.appendChild(b);c.appendChild(r);
+  });
+  host.appendChild(c);
+  const a=el("div","card ans");a.appendChild(el("div","l","Javob"));a.appendChild(el("div","v",d.answer));
+  const rw=el("div","row");
+  const sh=el("button","h","📤 Ulashish");sh.onclick=()=>shareText(d);rw.appendChild(sh);
+  if(ai&&!d.err){
+    const sm=el("button","h","🔁 O‘xshash misol");
+    sm.onclick=async()=>{
+      sm.disabled=true;sm.textContent="AI o‘ylamoqda…";
+      try{const j=pj(await askAI("Misol: "+(d.q||d.title),SYS3,false));$("q").value=String(j.problem||"");hasImg=false;$("pv").hidden=true;if(window.Android)Android.clearImage();window.scrollTo({top:0,behavior:"smooth"});msg("Yangi mashq tayyor. Maslahat: "+(j.hint||"—")+" «Yechish» ni bosing.")}
+      catch(e){msg("AI: "+((e&&e.message)||e),true)}
+      sm.disabled=false;sm.textContent="🔁 O‘xshash misol";
+    };
+    rw.appendChild(sm);
+  }
+  a.appendChild(rw);host.appendChild(a);
+  makeGraph(host,d.plots||[],d.pts||[],d.xr||[-10,10],!!d.equal);
+}
+
+/* ---------- grafik (har bir misol uchun alohida) ---------- */
+function nice(r){const p=Math.pow(10,Math.floor(Math.log10(r/6)));const f=r/6/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+function fmt(v){return Math.abs(v)<1e-9?"0":+v.toPrecision(4)+""}
+function makeGraph(host,defs,pts,xr,eq){
+  const plots=defs.map((p,i)=>{let f=p.f;if(!f&&p.expr){try{f=exprFn(p.expr)}catch(e){}}return(f||p.v!==undefined)?{f,v:p.v,label:p.label,c:COL[i%5]}:null}).filter(Boolean);
+  if(!plots.length)return;
+  const card=el("div","card");card.appendChild(el("b","","Grafik"));
+  const cv=el("canvas","g");card.appendChild(cv);
+  const lg=el("div","lg");plots.forEach(p=>{const s=el("span"),i=el("i");i.style.background=p.c;s.appendChild(i);s.appendChild(document.createTextNode(p.label));lg.appendChild(s)});card.appendChild(lg);
+  const rw=el("div","row"),zi=el("button","","＋"),zo=el("button","","－"),ft=el("button","","Moslash");rw.append(zi,zo,ft);card.appendChild(rw);
+  card.appendChild(el("div","mu","Surib siljiting, ikki barmoq bilan kattalashtiring."));
+  host.appendChild(card);
+  let V={x0:-10,x1:10,y0:-10,y1:10};
+  function fit(){
+    const[a,b]=xr,ys=[];
+    plots.forEach(p=>{if(p.f)for(let i=0;i<=300;i++){const y=p.f(a+(b-a)*i/300);if(isFinite(y))ys.push(y)}});
+    pts.forEach(p=>ys.push(p.y));ys.sort((m,n)=>m-n);
+    let lo=-5,hi=5;
+    if(ys.length){lo=ys[Math.floor(ys.length*.04)];hi=ys[Math.ceil(ys.length*.96)-1];if(hi-lo<1e-6){lo-=1;hi+=1}}
+    const pad=(hi-lo)*.15;V={x0:a,x1:b,y0:Math.min(lo,0)-pad*1.3,y1:Math.max(hi,0)+pad*1.3};
+    if(lo>0)V.y0=lo-pad;if(hi<0)V.y1=hi+pad;
+    if(eq){const r=cv.clientWidth/cv.clientHeight,cx=(V.x0+V.x1)/2,cy=(V.y0+V.y1)/2,h=Math.max(V.y1-V.y0,(V.x1-V.x0)/r);V={x0:cx-h*r/2,x1:cx+h*r/2,y0:cy-h/2,y1:cy+h/2}}
+    draw();
+  }
+  function label(g,t,x,y,W,tx,bg){
+    g.font="12px system-ui";const w=g.measureText(t).width+8;let lx=x+8,ly=y-24;
+    if(lx+w>W-2)lx=x-w-8;if(lx<2)lx=2;if(ly<2)ly=y+8;
+    g.globalAlpha=.92;g.fillStyle=bg;g.fillRect(lx,ly,w,18);g.globalAlpha=1;g.fillStyle=tx;g.fillText(t,lx+4,ly+13);
+  }
+  function draw(){
+    const W=cv.clientWidth,H=cv.clientHeight,k=window.devicePixelRatio||1;if(!W)return;
+    cv.width=W*k;cv.height=H*k;const g=cv.getContext("2d");g.scale(k,k);
+    const cs=getComputedStyle(document.documentElement),tx=cs.getPropertyValue("--tx").trim(),mu=cs.getPropertyValue("--mu").trim(),gr=cs.getPropertyValue("--grid").trim(),bg=cs.getPropertyValue("--card").trim();
+    const X=x=>(x-V.x0)/(V.x1-V.x0)*W,Y=y=>H-(y-V.y0)/(V.y1-V.y0)*H;
+    g.font="11px system-ui";g.lineWidth=1;
+    const sx=nice(V.x1-V.x0),sy=nice(V.y1-V.y0),ax=Math.min(Math.max(Y(0),12),H-4),ay=Math.min(Math.max(X(0),4),W-30);
+    g.strokeStyle=gr;g.fillStyle=mu;g.beginPath();
+    for(let x=Math.ceil(V.x0/sx)*sx;x<=V.x1;x+=sx){g.moveTo(X(x),0);g.lineTo(X(x),H);if(Math.abs(x)>1e-9)g.fillText(fmt(x),X(x)+2,ax-2)}
+    for(let y=Math.ceil(V.y0/sy)*sy;y<=V.y1;y+=sy){g.moveTo(0,Y(y));g.lineTo(W,Y(y));if(Math.abs(y)>1e-9)g.fillText(fmt(y),ay+3,Y(y)-2)}
+    g.stroke();g.strokeStyle=tx;g.lineWidth=1.5;g.beginPath();
+    if(V.y0<0&&V.y1>0){g.moveTo(0,Y(0));g.lineTo(W,Y(0))}
+    if(V.x0<0&&V.x1>0){g.moveTo(X(0),0);g.lineTo(X(0),H)}
+    g.stroke();g.lineWidth=2.5;g.lineJoin="round";
+    plots.forEach(p=>{
+      g.strokeStyle=p.c;g.beginPath();
+      if(p.v!==undefined){g.moveTo(X(p.v),0);g.lineTo(X(p.v),H)}
+      else{let on=false,py=0;for(let i=0;i<=W;i++){const y=p.f(V.x0+(V.x1-V.x0)*i/W);if(!isFinite(y)){on=false;continue}const yy=Y(y);if(on&&Math.abs(yy-py)>H*1.2)on=false;if(on)g.lineTo(i,yy);else g.moveTo(i,yy);on=true;py=yy}}
+      g.stroke()});
+    pts.forEach(p=>{g.fillStyle="#e11d48";g.beginPath();g.arc(X(p.x),Y(p.y),4,0,7);g.fill()});
+    pts.forEach(p=>{if(p.label)label(g,p.label,X(p.x),Y(p.y),W,tx,bg)});
+  }
+  function zoom(f,cx,cy){V={x0:cx-(cx-V.x0)*f,x1:cx+(V.x1-cx)*f,y0:cy-(cy-V.y0)*f,y1:cy+(V.y1-cy)*f};draw()}
+  const P=new Map();let pd=0;
+  const world=e=>{const r=cv.getBoundingClientRect();return[V.x0+(e.clientX-r.left)/r.width*(V.x1-V.x0),V.y1-(e.clientY-r.top)/r.height*(V.y1-V.y0)]};
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,e);if(P.size==2){const[a,b]=[...P.values()];pd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}});
+  cv.addEventListener("pointermove",e=>{
+    const o=P.get(e.pointerId);if(!o)return;
+    if(P.size==1){const r=cv.getBoundingClientRect(),dx=(e.clientX-o.clientX)/r.width*(V.x1-V.x0),dy=(e.clientY-o.clientY)/r.height*(V.y1-V.y0);V={x0:V.x0-dx,x1:V.x1-dx,y0:V.y0+dy,y1:V.y1+dy};P.set(e.pointerId,e);draw()}
+    else if(P.size==2){P.set(e.pointerId,e);const[a,b]=[...P.values()],dd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pd>0&&dd>0){const[wx,wy]=world({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2});zoom(pd/dd,wx,wy)}pd=dd}
+  });
+  const up=e=>{P.delete(e.pointerId);pd=0};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",e=>{e.preventDefault();const[wx,wy]=world(e);zoom(e.deltaY>0?1.15:1/1.15,wx,wy)},{passive:false});
+  zi.onclick=()=>zoom(.7,(V.x0+V.x1)/2,(V.y0+V.y1)/2);zo.onclick=()=>zoom(1.4,(V.x0+V.x1)/2,(V.y0+V.y1)/2);ft.onclick=fit;
+  window.addEventListener("resize",draw);
+  fit();
+}
+
+/* ---------- sozlamalar ---------- */
 const DEF={gemini:"gemini-3.8-flash",claude:"claude-sonnet-5-6"},PN={gemini:"Gemini",claude:"Claude"};
 function loadCfg(){
   const mp=$("mp");if(!mp.dataset.i){mp.value=cfg().active||"gemini";mp.dataset.i=1}
@@ -119,78 +265,63 @@ function loadCfg(){
 $("mp").onchange=loadCfg;
 $("sv").onclick=()=>{if(!window.Android){msg("Sozlamalar faqat Android ilovada.",true);return}const p=$("mp").value;Android.saveCfg(p,$("mk").value.trim()||cfg(p).key||"",$("mm").value.trim());loadCfg();msg("Saqlandi")};
 $("dk").onclick=()=>{if(window.Android){Android.saveCfg($("mp").value,"",$("mm").value.trim());loadCfg();msg("Kalit o‘chirildi")}};
-loadCfg();
-function render(d){
-  const res=$("res"),c=el("div","card");c.appendChild(el("b","",d.title));
-  d.steps.forEach((s,i)=>{const r=el("div","st");r.appendChild(el("span","n",i+1));const b=el("div");b.appendChild(el("b","",s[0]));b.appendChild(el("div","x",s[1]));r.appendChild(b);c.appendChild(r)});
-  res.appendChild(c);
-  const a=el("div","card ans");a.appendChild(el("div","l","Javob"));a.appendChild(el("div","v",d.answer));res.appendChild(a);
-  plots=d.plots.map((p,i)=>Object.assign({c:COL[i%4]},p));pts=d.pts||[];
-  const lg=$("lg");lg.textContent="";
-  plots.forEach(p=>{const s=el("span"),i=el("i");i.style.background=p.c;s.appendChild(i);s.appendChild(document.createTextNode(p.label));lg.appendChild(s)});
-  $("gc").hidden=!plots.length;
-  if(plots.length){window._eq=!!d.equal;fit(d.xr);a.scrollIntoView({behavior:"smooth",block:"start"})}
-}
-function fit(xr){
-  if(xr)window._xr=xr;const[a,b]=window._xr||[-10,10],ys=[];
-  plots.forEach(p=>{if(p.f)for(let i=0;i<=300;i++){const y=p.f(a+(b-a)*i/300);if(isFinite(y))ys.push(y)}});
-  pts.forEach(p=>ys.push(p.y));ys.sort((m,n)=>m-n);
-  let lo=-5,hi=5;
-  if(ys.length){lo=ys[Math.floor(ys.length*.04)];hi=ys[Math.ceil(ys.length*.96)-1];if(hi-lo<1e-6){lo-=1;hi+=1}}
-  const pad=(hi-lo)*.15;V={x0:a,x1:b,y0:Math.min(lo,0)-pad*.3-pad,y1:Math.max(hi,0)+pad*.3+pad};
-  if(lo>0)V.y0=lo-pad;if(hi<0)V.y1=hi+pad;
-  if(window._eq){const r=$("cv").clientWidth/$("cv").clientHeight,cx=(V.x0+V.x1)/2,cy=(V.y0+V.y1)/2,h=Math.max(V.y1-V.y0,(V.x1-V.x0)/r);V={x0:cx-h*r/2,x1:cx+h*r/2,y0:cy-h/2,y1:cy+h/2}}
-  draw();
-}
-function nice(r){const p=Math.pow(10,Math.floor(Math.log10(r/6)));const f=r/6/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
-function fmt(v){return Math.abs(v)<1e-9?"0":+v.toPrecision(4)+""}
-function draw(){
-  const cv=$("cv"),W=cv.clientWidth,H=cv.clientHeight,k=window.devicePixelRatio||1;
-  if(!W)return;cv.width=W*k;cv.height=H*k;const g=cv.getContext("2d");g.scale(k,k);
-  const cs=getComputedStyle(document.documentElement),tx=cs.getPropertyValue("--tx").trim(),mu=cs.getPropertyValue("--mu").trim(),gr=cs.getPropertyValue("--grid").trim();
-  const X=x=>(x-V.x0)/(V.x1-V.x0)*W,Y=y=>H-(y-V.y0)/(V.y1-V.y0)*H;
-  g.font="11px system-ui";g.lineWidth=1;
-  const sx=nice(V.x1-V.x0),sy=nice(V.y1-V.y0),ax=Math.min(Math.max(Y(0),12),H-4),ay=Math.min(Math.max(X(0),4),W-30);
-  g.strokeStyle=gr;g.fillStyle=mu;g.beginPath();
-  for(let x=Math.ceil(V.x0/sx)*sx;x<=V.x1;x+=sx){g.moveTo(X(x),0);g.lineTo(X(x),H);if(Math.abs(x)>1e-9)g.fillText(fmt(x),X(x)+2,ax-2)}
-  for(let y=Math.ceil(V.y0/sy)*sy;y<=V.y1;y+=sy){g.moveTo(0,Y(y));g.lineTo(W,Y(y));if(Math.abs(y)>1e-9)g.fillText(fmt(y),ay+3,Y(y)-2)}
-  g.stroke();g.strokeStyle=tx;g.lineWidth=1.5;g.beginPath();
-  if(V.y0<0&&V.y1>0){g.moveTo(0,Y(0));g.lineTo(W,Y(0))}
-  if(V.x0<0&&V.x1>0){g.moveTo(X(0),0);g.lineTo(X(0),H)}
-  g.stroke();g.lineWidth=2.5;g.lineJoin="round";
-  plots.forEach(p=>{
-    g.strokeStyle=p.c;g.beginPath();
-    if(p.v!==undefined){g.moveTo(X(p.v),0);g.lineTo(X(p.v),H)}
-    else{let on=false,py=0;
-      for(let i=0;i<=W;i++){const y=p.f(V.x0+(V.x1-V.x0)*i/W);
-        if(!isFinite(y)){on=false;continue}
-        const yy=Y(y);if(on&&Math.abs(yy-py)>H*1.2)on=false;
-        if(on)g.lineTo(i,yy);else g.moveTo(i,yy);on=true;py=yy}}
-    g.stroke()});
-  g.font="12px system-ui";
-  pts.forEach(p=>{g.fillStyle="#e11d48";g.beginPath();g.arc(X(p.x),Y(p.y),4,0,7);g.fill();g.fillStyle=tx;g.fillText(p.label||"",Math.min(X(p.x)+7,W-70),Y(p.y)-7)});
-}
-function zoom(f,cx,cy){V={x0:cx-(cx-V.x0)*f,x1:cx+(V.x1-cx)*f,y0:cy-(cy-V.y0)*f,y1:cy+(V.y1-cy)*f};draw()}
-const cv=$("cv"),P=new Map();let pd=0;
-const world=e=>{const r=cv.getBoundingClientRect();return[V.x0+(e.clientX-r.left)/r.width*(V.x1-V.x0),V.y1-(e.clientY-r.top)/r.height*(V.y1-V.y0)]};
-cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,e);if(P.size==2){const[a,b]=[...P.values()];pd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}});
-cv.addEventListener("pointermove",e=>{
-  const o=P.get(e.pointerId);if(!o)return;
-  if(P.size==1){const r=cv.getBoundingClientRect(),dx=(e.clientX-o.clientX)/r.width*(V.x1-V.x0),dy=(e.clientY-o.clientY)/r.height*(V.y1-V.y0);V={x0:V.x0-dx,x1:V.x1-dx,y0:V.y0+dy,y1:V.y1+dy};P.set(e.pointerId,e);draw()}
-  else if(P.size==2){P.set(e.pointerId,e);const[a,b]=[...P.values()],dd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pd>0&&dd>0){const[wx,wy]=world({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2});zoom(pd/dd,wx,wy)}pd=dd}
-});
-const up=e=>{P.delete(e.pointerId);pd=0};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-cv.addEventListener("wheel",e=>{e.preventDefault();const[wx,wy]=world(e);zoom(e.deltaY>0?1.15:1/1.15,wx,wy)},{passive:false});
-$("zi").onclick=()=>zoom(.7,(V.x0+V.x1)/2,(V.y0+V.y1)/2);
-$("zo").onclick=()=>zoom(1.4,(V.x0+V.x1)/2,(V.y0+V.y1)/2);
-$("fit").onclick=()=>fit();
 $("go").onclick=run;
-window.addEventListener("resize",draw);
 
-/* ---- rasm: kamera / galereya ---- */
+/* ---------- rasm: kamera / galereya / qirqish ---------- */
 $("cam").onclick=()=>{if(window.Android){msg("Kamera ochilmoqda…");Android.camera()}else msg("Rasmga olish faqat Android ilovada ishlaydi.",true)};
 $("gal").onclick=()=>{if(window.Android){Android.gallery()}else msg("Galereya faqat Android ilovada ishlaydi.",true)};
-window.onImage=u=>{hasImg=true;$("pi").src=u;$("pv").hidden=false;msg("Rasm tayyor. «Yechish» ni bosing.")};
+let C=null;
+window.onImage=u=>{const img=new Image();img.onload=()=>openCrop(img);img.onerror=()=>msg("Rasmni ochib bo‘lmadi.",true);img.src=u};
+function openCrop(img){
+  const cc=$("cc"),mw=Math.min(innerWidth-24,700),mh=innerHeight*.6,sc=Math.min(mw/img.width,mh/img.height);
+  cc.width=Math.max(60,Math.round(img.width*sc));cc.height=Math.max(60,Math.round(img.height*sc));
+  cc.style.width=cc.width+"px";cc.style.height=cc.height+"px";
+  const m=Math.round(Math.min(cc.width,cc.height)*.05);
+  C={img,sc,s:{x:m,y:m,w:cc.width-2*m,h:cc.height-2*m},mode:null,p:[0,0]};
+  $("crop").hidden=false;drawCrop();
+}
+function drawCrop(){
+  const cc=$("cc"),g=cc.getContext("2d"),s=C.s,W=cc.width,H=cc.height;
+  g.drawImage(C.img,0,0,W,H);g.fillStyle="rgba(0,0,0,.55)";
+  g.fillRect(0,0,W,s.y);g.fillRect(0,s.y+s.h,W,H-s.y-s.h);g.fillRect(0,s.y,s.x,s.h);g.fillRect(s.x+s.w,s.y,W-s.x-s.w,s.h);
+  g.strokeStyle="#fff";g.lineWidth=2;g.strokeRect(s.x,s.y,s.w,s.h);g.fillStyle="#fff";
+  [[s.x,s.y],[s.x+s.w,s.y],[s.x,s.y+s.h],[s.x+s.w,s.y+s.h]].forEach(([x,y])=>g.fillRect(x-8,y-8,16,16));
+}
+(function(){
+  const cc=$("cc"),pt=e=>{const r=cc.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cc.onpointerdown=e=>{
+    if(!C)return;cc.setPointerCapture(e.pointerId);const p=pt(e),s=C.s;
+    const cs={tl:[s.x,s.y],tr:[s.x+s.w,s.y],bl:[s.x,s.y+s.h],br:[s.x+s.w,s.y+s.h]};C.mode=null;
+    for(const k in cs)if(Math.hypot(p[0]-cs[k][0],p[1]-cs[k][1])<32){C.mode=k;break}
+    if(!C.mode&&p[0]>s.x&&p[0]<s.x+s.w&&p[1]>s.y&&p[1]<s.y+s.h)C.mode="mv";
+    C.p=p;
+  };
+  cc.onpointermove=e=>{
+    if(!C||!C.mode)return;const p=pt(e),dx=p[0]-C.p[0],dy=p[1]-C.p[1],s=C.s,W=cc.width,H=cc.height;C.p=p;
+    if(C.mode==="mv"){s.x=Math.min(Math.max(0,s.x+dx),W-s.w);s.y=Math.min(Math.max(0,s.y+dy),H-s.h)}
+    else{
+      let x0=s.x,y0=s.y,x1=s.x+s.w,y1=s.y+s.h;
+      if(C.mode[1]==="l")x0+=dx;else x1+=dx;
+      if(C.mode[0]==="t")y0+=dy;else y1+=dy;
+      x0=Math.max(0,Math.min(x0,x1-40));x1=Math.min(W,Math.max(x1,x0+40));y0=Math.max(0,Math.min(y0,y1-40));y1=Math.min(H,Math.max(y1,y0+40));
+      s.x=x0;s.y=y0;s.w=x1-x0;s.h=y1-y0;
+    }
+    drawCrop();
+  };
+  cc.onpointerup=cc.onpointercancel=()=>{if(C)C.mode=null};
+})();
+function finishCrop(full){
+  if(!C)return;const img=C.img,s=C.s,sc=C.sc;
+  let sx=0,sy=0,sw=img.width,sh=img.height;
+  if(!full){sx=s.x/sc;sy=s.y/sc;sw=s.w/sc;sh=s.h/sc}
+  const o=document.createElement("canvas");o.width=Math.max(1,Math.round(sw));o.height=Math.max(1,Math.round(sh));
+  o.getContext("2d").drawImage(img,sx,sy,sw,sh,0,0,o.width,o.height);
+  const u=o.toDataURL("image/jpeg",.9);
+  $("pi").src=u;$("pv").hidden=false;hasImg=true;$("crop").hidden=true;C=null;
+  if(window.Android)Android.setImage(u.split(",")[1]);
+  msg("Rasm tayyor. «Yechish» ni bosing.");
+}
+$("cok").onclick=()=>finishCrop(false);$("call").onclick=()=>finishCrop(true);$("cno").onclick=()=>{$("crop").hidden=true;C=null};
 $("px").onclick=()=>{hasImg=false;$("pv").hidden=true;$("q").value="";if(window.Android)Android.clearImage();msg("")};
 window.onOcr=t=>{
   t=String(t||"").replace(/[ \t]+/g," ").replace(/\n+/g,"\n").trim();
@@ -198,6 +329,7 @@ window.onOcr=t=>{
   msg(t?"Rasm o‘qildi. Matnni tekshiring (daraja ^, minus, kasr), so‘ng «Yechish» ni bosing.":"Rasm tayyor. Matn topilmadi — AI kaliti bo‘lsa, «Yechish» rasmni o‘zi o‘qiydi.");
 };
 window.onOcrError=()=>msg(hasImg?"Matn o‘qilmadi, lekin rasm tayyor — «Yechish» ni bosing.":"Rasmni o‘qib bo‘lmadi. Qayta urinib ko‘ring yoki qo‘lda yozing.",true);
+loadCfg();refreshHist();
 </script>
 </body>
 </html>

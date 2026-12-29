@@ -1,5 +1,6 @@
 package uz.matematik;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -72,6 +73,22 @@ public class MainActivity extends ComponentActivity {
 
         @JavascriptInterface
         public void clearImage() { lastImageB64 = null; }
+
+        @JavascriptInterface
+        public void setImage(final String b64) {
+            lastImageB64 = b64;
+            new Thread(() -> ocr(b64)).start();
+        }
+
+        @JavascriptInterface
+        public void share(final String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, "Ulashish"));
+            });
+        }
 
         @JavascriptInterface
         public String getCfg(String p) {
@@ -161,7 +178,7 @@ public class MainActivity extends ComponentActivity {
         msg.put("content", content);
         JSONObject body = new JSONObject();
         body.put("model", model);
-        body.put("max_tokens", 4096);
+        body.put("max_tokens", 8192);
         body.put("system", system);
         body.put("messages", new JSONArray().put(msg));
         String resp = post("https://api.anthropic.com/v1/messages",
@@ -218,10 +235,7 @@ public class MainActivity extends ComponentActivity {
         return sb.toString();
     }
 
-    private void onPicked(Uri u) {
-        loadImage(u);
-        recognize(u);
-    }
+    private void onPicked(Uri u) { loadImage(u); }
 
     private void loadImage(final Uri u) {
         new Thread(() -> {
@@ -251,11 +265,9 @@ public class MainActivity extends ComponentActivity {
                     bm = Bitmap.createBitmap(bm, 0, 0, bm.getWidth(), bm.getHeight(), m, true);
                 }
                 bm = fit(bm, 1568);
-                lastImageB64 = b64(bm, 85);
-                String thumb = b64(fit(bm, 360), 70);
-                js("onImage('data:image/jpeg;base64," + thumb + "')");
+                js("onImage('data:image/jpeg;base64," + b64(bm, 85) + "')");
             } catch (Exception e) {
-                lastImageB64 = null;
+                js("onOcrError()");
             }
         }).start();
     }
@@ -286,11 +298,13 @@ public class MainActivity extends ComponentActivity {
         catch (Exception e) { return resp.length() > 200 ? resp.substring(0, 200) : resp; }
     }
 
-    private void recognize(Uri u) {
+    private void ocr(String b64) {
         try {
-            InputImage im = InputImage.fromFilePath(this, u);
+            byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+            Bitmap bm = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+            InputImage im = InputImage.fromBitmap(bm, 0);
             TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(im)
-                .addOnSuccessListener(t -> js("onOcr(" + JSONObject.quote(t.getText()) + ")"))
+                .addOnSuccessListener(t -> js("onOcr(" + q(t.getText()) + ")"))
                 .addOnFailureListener(e -> js("onOcrError()"));
         } catch (Exception e) { js("onOcrError()"); }
     }

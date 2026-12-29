@@ -4,7 +4,7 @@
     <queries><intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent></queries>
     <application
         android:label="Matematik yechuvchi"
-        android:icon="@android:drawable/sym_def_app_icon"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="true">
         <activity

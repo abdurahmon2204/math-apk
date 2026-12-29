@@ -168,17 +168,19 @@ function d(a){
 }
 /* ---------- sonli ildiz qidirish ---------- */
 const snap=v=>Math.abs(v)<1e-9?0:Math.abs(v-Math.round(v))<1e-8?Math.round(v):v;
-function roots(f,a,b,n=8000){
+function roots(f,a,b,n=8000,poles){
   const r=[],h=(b-a)/n;let xp=NaN,yp=NaN,x0=a,y0=f(a);
   const add=v=>{v=snap(v);if(!r.some(q=>Math.abs(q-v)<1e-6))r.push(v)};
+  const addPole=v=>{if(poles){v=snap(v);if(!poles.some(q=>Math.abs(q-v)<1e-6))poles.push(v)}};
   for(let i=1;i<=n;i++){
     const x1=a+h*i,y1=f(x1);
+    if(y1===Infinity||y1===-Infinity)addPole(x1);
     if(isFinite(y0)&&isFinite(y1)){
       if(y0===0)add(x0);
       else if(y0*y1<0){
         let lo=x0,hi=x1,fl=y0;
         for(let k=0;k<100;k++){const m=(lo+hi)/2,fm=f(m);if(fl*fm<=0)hi=m;else{lo=m;fl=fm}}
-        const m=(lo+hi)/2;if(Math.abs(f(m))<1e-5)add(m);
+        const m=(lo+hi)/2;if(Math.abs(f(m))<1e-5)add(m);else addPole(m)
       }else if(isFinite(yp)&&Math.abs(y0)<=Math.abs(yp)&&Math.abs(y0)<=Math.abs(y1)&&y0*yp>0&&y0*y1>0){
         let lo=xp,hi=x1;
         for(let k=0;k<100;k++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(Math.abs(f(m1))<Math.abs(f(m2)))hi=m2;else lo=m1}
@@ -245,7 +247,7 @@ function solveEq(L,R,txt){
     }else numeric();
   }else{S.push(['Funksiya','f(x) = '+str(simp({t:'b',o:'-',l:L,r:R}))+' = 0']);numeric()}
   const Rs=simp(R),single=Rs.t==='n'&&Rs.v===0;
-  const plots=single?[{f:g,label:'y = '+str(simp(L))}]:[{f:x=>ev(L,{x}),label:'y = '+str(simp(L))},{f:x=>ev(R,{x}),label:'y = '+str(Rs)}];
+  const plots=single?[{f:g,expr:str(simp({t:'b',o:'-',l:L,r:R})),label:'y = '+str(simp(L))}]:[{f:x=>ev(L,{x}),expr:str(simp(L)),label:'y = '+str(simp(L))},{f:x=>ev(R,{x}),expr:str(Rs),label:'y = '+str(Rs)}];
   const pts=rs.slice(0,12).map(r=>({x:r,y:single?0:ev(L,{x:r}),label:'x = '+G(r)}));
   return{title:'Tenglama yechimi',steps:S,answer:ans,plots,pts,xr:xrange(pts)};
 }
@@ -255,9 +257,9 @@ function solveIneq(L,op,R,txt){
   const g=x=>ev(L,{x})-ev(R,{x});
   const p=poly({t:'b',o:'-',l:L,r:R}),inc=op.includes('=');
   S.push(['Hamma hadni chapga o‘tkazamiz','f(x) '+op.replace('>=','≥').replace('<=','≤')+' 0,  f(x) = '+(p?pstr(trim(p)):str(simp({t:'b',o:'-',l:L,r:R})))]);
-  const[a,b]=rng(p),rs=roots(g,a,b);
-  S.push(['f(x) = 0 ildizlari (kritik nuqtalar)',rs.length?rs.map(r=>'x = '+F(r)).join(', '):'ildiz yo‘q']);
-  const bp=[-Infinity,...rs,Infinity],tv=[];
+  const[a,b]=rng(p),pl=[],rs=roots(g,a,b,8000,pl),isRoot=v=>rs.some(r=>Math.abs(r-v)<1e-9);
+  S.push(['f(x) = 0 ildizlari (kritik nuqtalar)',(rs.length?rs.map(r=>'x = '+F(r)).join(', '):'ildiz yo‘q')+(pl.length?'\nMaxraj nolga aylanadigan nuqta(lar): '+pl.map(r=>'x = '+F(r)).join(', ')+' (bu nuqtalar javobga kirmaydi)':'')]);
+  const bp=[-Infinity,...[...rs,...pl].sort((u,v)=>u-v),Infinity],tv=[];
   for(let i=0;i<bp.length-1;i++){
     const u=bp[i],v=bp[i+1],m=(u===-Infinity&&v===Infinity)?0:u===-Infinity?v-1:v===Infinity?u+1:(u+v)/2,val=g(m);
     tv.push({a:u,b:v,m,val,ok:op[0]==='>'?val>0:val<0});
@@ -265,8 +267,8 @@ function solveIneq(L,op,R,txt){
   const nm=x=>x===-Infinity?'-∞':x===Infinity?'∞':F(x);
   S.push(['Oraliqlarni tekshiramiz',tv.map(t=>'('+nm(t.a)+'; '+nm(t.b)+'):  f('+G(t.m)+') = '+G(t.val)+(t.val>0?' > 0':t.val<0?' < 0':' = 0')+(t.ok?'  ✓':'  ✗')).join('\n')]);
   let segs=tv.filter(t=>t.ok).map(t=>({a:t.a,b:t.b}));
-  for(let i=0;i<segs.length-1;i++)if(inc&&segs[i].b===segs[i+1].a){segs[i].b=segs[i+1].b;segs.splice(i+1,1);i--}
-  segs.forEach(s=>{s.ai=inc&&isFinite(s.a);s.bi=inc&&isFinite(s.b)});
+  for(let i=0;i<segs.length-1;i++)if(inc&&segs[i].b===segs[i+1].a&&isRoot(segs[i].b)){segs[i].b=segs[i+1].b;segs.splice(i+1,1);i--}
+  segs.forEach(s=>{s.ai=inc&&isFinite(s.a)&&isRoot(s.a);s.bi=inc&&isFinite(s.b)&&isRoot(s.b)});
   if(inc)rs.forEach(r=>{if(!segs.some(s=>r>=s.a-1e-9&&r<=s.b+1e-9))segs.push({a:r,b:r,iso:1})});
   segs.sort((u,v)=>u.a-v.a);
   let ans;
@@ -275,7 +277,7 @@ function solveIneq(L,op,R,txt){
   else ans='x ∈ '+segs.map(s=>s.iso?'{'+F(s.a)+'}':(s.ai?'[':'(')+nm(s.a)+'; '+nm(s.b)+(s.bi?']':')')).join(' ∪ ');
   S.push(['Xulosa',ans]);
   const pts=rs.slice(0,12).map(r=>({x:r,y:0,label:'x = '+G(r)}));
-  return{title:'Tengsizlik yechimi',steps:S,answer:ans,plots:[{f:g,label:'y = '+str(simp({t:'b',o:'-',l:L,r:R}))}],pts,xr:xrange(pts)};
+  return{title:'Tengsizlik yechimi',steps:S,answer:ans,plots:[{f:g,expr:str(simp({t:'b',o:'-',l:L,r:R})),label:'y = '+str(simp({t:'b',o:'-',l:L,r:R}))}],pts,xr:xrange(pts)};
 }
 /* ---------- chiziqli sistema ---------- */
 function lin(L,R){
@@ -287,7 +289,7 @@ function lstr(a,b){
   const t=[];[[a,'x'],[b,'y']].forEach(([c,v])=>{if(Math.abs(c)<1e-12)return;const s=Math.abs(Math.abs(c)-1)<1e-12?'':G(Math.abs(c));t.push((c<0?'-':'+')+s+v)});
   return t.length?t.map((s,k)=>k?s[0]+' '+s.slice(1):(s[0]==='+'?s.slice(1):s)).join(' '):'0';
 }
-function lineplot(e){return Math.abs(e.b)>1e-12?{f:x=>(e.c-e.a*x)/e.b,label:lstr(e.a,e.b)+' = '+G(e.c)}:{v:e.c/e.a,label:lstr(e.a,e.b)+' = '+G(e.c)}}
+function lineplot(e){return Math.abs(e.b)>1e-12?{f:x=>(e.c-e.a*x)/e.b,expr:'('+G(e.c)+'-('+G(e.a)+')*x)/('+G(e.b)+')',label:lstr(e.a,e.b)+' = '+G(e.c)}:{v:e.c/e.a,label:lstr(e.a,e.b)+' = '+G(e.c)}}
 function system(parts){
   const eqs=parts.map(p=>{
     const m=p.match(/^(.*?)=(.*)$/);if(!m)throw new Error('Sistemada har bir tenglamada "=" bo‘lishi kerak');
@@ -338,12 +340,12 @@ function analyze(A,deriv,txt){
     return'x = '+F(c)+', f = '+F(f(c))+' — '+ty;
   });
   S.push(['Kritik nuqtalar (f′ = 0)',lines.length?lines.join('\n'):'kritik nuqta yo‘q']);
-  const plots=[{f,label:'y = '+str(simp(A))}];if(deriv)plots.push({f:g,label:'y′ = '+str(dA)});
+  const plots=[{f,expr:str(simp(A)),label:'y = '+str(simp(A))}];if(deriv)plots.push({f:g,expr:str(dA),label:'y′ = '+str(dA)});
   const ans=deriv?'f′(x) = '+str(dA):'Nollar: '+(zs.length?zs.map(r=>F(r)).join('; '):'yo‘q')+'. f(0) = '+F(f0);
   return{title:deriv?'Hosila va grafik':'Funksiya tahlili',steps:S,answer:ans,plots,pts,xr:xrange(pts)};
 }
 /* ---------- asosiy kirish ---------- */
-function solve(raw){
+function solve1(raw){
   raw=String(raw||'');
   if(/∫|integral/i.test(raw))throw new Error('Integral offlayn yechuvchida hozircha yo‘q. Tenglama, tengsizlik, sistema, hosila va grafik ishlaydi.');
   const deriv=/hosila|d\s*\/\s*dx|derivativ|′|'/i.test(raw);
@@ -365,4 +367,18 @@ function solve(raw){
   return solveIneq(parse(l),op,parse(r),t);
 }
 function exprFn(s){const a=parse(clean(norm(String(s).toLowerCase())));return x=>ev(a,{x})}
-if(typeof module!=='undefined')module.exports={solve,F,G,exprFn};
+function solveLine(raw){const r=solve1(raw);r.q=String(raw).trim();return r}
+const solve=solveLine;
+function solveAll(raw){
+  raw=String(raw||'');
+  if(/∫|integral/i.test(raw))throw new Error('Integral offlayn yechuvchida yo‘q. AI kalitini kiriting (⚙️ Sozlamalar) — integral AI bilan yechiladi.');
+  const lines=raw.split(/\n/).map(l=>l.replace(/^\s*\d+\s*\)\s*/,'').replace(/^\s*\d+\.\s+/,'').trim()).filter(l=>/[0-9xy]/.test(clean(norm(l.toLowerCase()))));
+  if(!lines.length)throw new Error('Misol topilmadi. Masalan: x^2 - 5x + 6 = 0');
+  if(lines.length===1)return[solveLine(lines[0])];
+  if(lines.length===2){
+    const c=lines.map(l=>clean(norm(l.toLowerCase())));
+    if(c.every(x=>x.includes('=')&&/y/.test(x)&&!/[<>]/.test(x))){const r=system(c);r.q=lines.join('; ');return[r]}
+  }
+  return lines.map(l=>{try{return solveLine(l)}catch(e){return{title:'Yechilmadi',steps:[['Misol',l],['Sabab',e.message||'Xato']],answer:'—',plots:[],pts:[],q:l,err:1}}});
+}
+if(typeof module!=='undefined')module.exports={solve,solveAll,F,G,exprFn};
